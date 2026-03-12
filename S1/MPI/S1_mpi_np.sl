@@ -1,0 +1,30 @@
+#!/bin/bash -l
+#SBATCH --job-name="S1_mpi_np"
+#SBATCH --output="S1_mpi_np.out"
+#SBATCH --nodes=16
+#SBATCH --ntasks=16
+#SBATCH --ntasks-per-node=1
+#SBATCH --mem=1G
+#SBATCH --time=00:10:00
+#SBATCH --partition=okeanos
+
+EXE=./Zaluski_Aleksander_S1_mpi.exe
+PROGRAM_OUT=output_mpi_np.txt
+DATA_OUT=data_mpi_np.tsv
+
+echo -e "nodes\tnproc\trun_no\ttime_s" > "$DATA_OUT"
+: > "$PROGRAM_OUT"
+
+for p in 1 2 4 8 16
+do
+  for r in $(seq 1 10)
+  do
+    echo "=== MPI_NPROC=$p RUN_NO=$r (p nodes, 1 proc/node) ===" >> "$PROGRAM_OUT"
+    out=$(srun -N $p -n $p --ntasks-per-node=1 $EXE)
+    echo "$out" >> "$PROGRAM_OUT"
+    echo "" >> "$PROGRAM_OUT"
+
+    time_s=$(echo "$out" | awk -F'\t' '$1=="time_s" {print $2; exit}')
+    echo -e "${p}\t${p}\t${r}\t${time_s}" >> "$DATA_OUT"
+  done
+done

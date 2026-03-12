@@ -1,0 +1,17 @@
+# macOS metadata
+.DS_Store
+
+# Compiled executables
+*.exe
+
+# SLURM job output logs (auto-generated, not part of source)
+*.out
+
+# Verbose per-run program output collected during benchmarking
+output_*.txt
+
+# Generated input data for S3 (32 files × 4 M integers – do not commit)
+dane_input/
+
+# Generated histogram output from S3
+wynik_histogram_mpi.tsv
